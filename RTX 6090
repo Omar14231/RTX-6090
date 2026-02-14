@@ -1,0 +1,49 @@
+-- سكريبت RTX الزيت الشامل (نسخة الظلام واللمعان الفوري)
+local Lighting = game:GetService("Lighting")
+
+-- 1. إعدادات الإضاءة (تعديل ليعطي جو مظلم يبرز الانعكاس)
+Lighting.EnvironmentSpecularScale = 1 
+Lighting.EnvironmentDiffuseScale = 0.2 -- تقليل انتشار الضوء لزيادة الظلام
+Lighting.Brightness = 0.5 -- إضاءة خافتة جداً
+Lighting.OutdoorAmbient = Color3.fromRGB(20, 20, 20) -- جو يميل للسواد
+Lighting.GlobalShadows = true
+
+-- 2. وظيفة التزييت الاحترافية
+local function UltraShine(obj)
+    if obj:IsA("BasePart") or obj:IsA("MeshPart") then
+        -- رفع اللمعة لدرجة الزيت الواضحة
+        obj.Reflectance = 0.35
+        
+        -- تحويل الخامة لـ Smooth عشان تزيد اللمعة في الظلام
+        if obj.Transparency == 0 then
+            obj.Material = Enum.Material.SmoothPlastic
+        end
+    end
+end
+
+-- تطبيق التأثير فوراً عند التشغيل
+for _, item in pairs(game.Workspace:GetDescendants()) do
+    UltraShine(item)
+end
+
+-- 3. حلقة التحديث المستمر (للأشياء اللي ترسبن جديد)
+task.spawn(function()
+    while task.wait(1) do
+        -- تلميع كل شيء جديد في الماب والشخصيات
+        for _, item in pairs(game.Workspace:GetDescendants()) do
+            if (item:IsA("BasePart") or item:IsA("MeshPart")) and item.Reflectance < 0.3 then
+                UltraShine(item)
+            end
+        end
+    end
+end)
+
+-- تنظيف أي تأثيرات إضاءة قديمة تفسد الظلام
+for _, v in pairs(Lighting:GetChildren()) do
+    if v:IsA("BloomEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("SunRaysEffect") then
+        v:Destroy()
+    end
+end
+
+print("تم تفعيل نمط زيت RTX الليلي بنجاح!")
+
